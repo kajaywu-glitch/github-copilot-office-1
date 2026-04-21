@@ -55,8 +55,15 @@ function saveUploadedFile({ dataUrl, name, defaultExtension = '.bin', tempSubdir
   const safeName = sanitizeFilename(name, `upload-${Date.now()}`);
   const ext = path.extname(safeName) || extensionFromMimeType(mimeType) || defaultExtension;
   const base = path.basename(safeName, path.extname(safeName));
-  const finalName = `${base}${ext}`;
-  const filePath = path.join(tempDir, finalName);
+  let finalName = `${base}${ext}`;
+  let filePath = path.join(tempDir, finalName);
+  let suffix = 1;
+
+  while (fs.existsSync(filePath)) {
+    finalName = `${base}-${suffix}${ext}`;
+    filePath = path.join(tempDir, finalName);
+    suffix += 1;
+  }
 
   fs.writeFileSync(filePath, data);
 
